@@ -3,7 +3,7 @@
 -- =========================
 CREATE TABLE customers (
   customer_id SERIAL PRIMARY KEY,
-  name TEXT NOT NULL,
+  c_name TEXT NOT NULL,
   email TEXT UNIQUE,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
