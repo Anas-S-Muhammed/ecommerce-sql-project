@@ -1,166 +1,173 @@
-# Ecommerce SQL Project
+# E-Commerce SQL Project
 
-PostgreSQL relational database project simulating a real ecommerce system with customers, products, orders, and order items.
+A PostgreSQL relational database project that models the core data behind an e-commerce store and demonstrates SQL-based exploration of customers, products, orders, and order items.
 
----
+## Value proposition
 
-## Tech Stack
+This repository is a compact example of relational data modeling for a transactional domain. It connects customer activity to orders and line items, then supports practical questions such as product filtering, category counts, category revenue, and customer spend.
 
-- PostgreSQL
-- SQL
-- VS Code
-- pgAdmin (optional)
+## Overview
 
----
+The project contains a readable schema definition and a PostgreSQL dump with sample records. The design separates the main entities into four tables:
 
-## 🧱 Database Schema
+- **`customers`** stores customer identifiers, names, email addresses, and creation timestamps.
+- **`products`** stores product names, categories, prices, and creation timestamps.
+- **`orders`** stores customer ownership, order status, and order timestamps.
+- **`order_items`** stores the products and quantities associated with each order, together with the line-item price.
 
-### customers
-- customer_id (PK)
-- c_name
-- c_email
-- created_at
+Primary keys identify rows, and foreign keys connect orders to customers and order items to both orders and products. The included dump contains sample data for 8 customers, 25 products, 5 orders, and 8 order items.
 
-### products
-- p_id (PK)
-- p_name
-- p_category
-- p_price
-- created_at
+## Features demonstrated
 
-### orders
-- order_id (PK)
-- customer_id (FK → customers.customer_id)
-- order_date
-- status
+- Relational modeling for a basic e-commerce domain.
+- PostgreSQL `SERIAL` identifiers, timestamps, numeric prices, and a unique customer email in `schema.sql`.
+- Primary-key and foreign-key relationships across the four core tables.
+- Basic retrieval with `SELECT`.
+- Filtering products by price with `WHERE`.
+- Sorting and limiting results with `ORDER BY` and `LIMIT`.
+- Category-level counts with `GROUP BY`.
+- Multi-table joins for category revenue and customer spending analysis.
+- A PostgreSQL dump (`ecommerce_db.sql`) that can recreate the stored sample dataset.
 
-### order_items
-- order_item_id (PK)
-- order_id (FK → orders.order_id)
-- product_id (FK → products.p_id)
-- quantity
-- price
+## Tech stack
 
----
+- **PostgreSQL** for the relational database.
+- **SQL** for schema definition, data inspection, and analytical queries.
+- **pgAdmin** or another PostgreSQL client can be used to execute the scripts interactively, as indicated by the original project documentation.
 
-## Relationships
+## Repository structure
 
-- customers → orders (1-to-many)
-- orders → order_items (1-to-many)
-- products → order_items (1-to-many)
+```text
+.
+├── ecommerce_db.sql  # PostgreSQL dump containing schema, sample data, and constraints
+├── schema.sql        # Compact CREATE TABLE definitions
+├── seed.sql          # Query examples for inspection and analysis
+├── queries.sql       # Lists tables in the public schema
+└── README.md         # Project documentation
+```
 
----
+## Data model
 
-## Project Structure
+```mermaid
+erDiagram
+    CUSTOMERS ||--o{ ORDERS : places
+    ORDERS ||--o{ ORDER_ITEMS : contains
+    PRODUCTS ||--o{ ORDER_ITEMS : appears_in
 
+    CUSTOMERS {
+        int customer_id PK
+        text c_name
+        text email
+        timestamp created_at
+    }
+    PRODUCTS {
+        int p_id PK
+        text p_name
+        text p_category
+        numeric p_price
+        timestamp created_at
+    }
+    ORDERS {
+        int order_id PK
+        int customer_id FK
+        text status
+        timestamp created_at
+    }
+    ORDER_ITEMS {
+        int order_item_id PK
+        int order_id FK
+        int product_id FK
+        int quantity
+        numeric price
+    }
+```
 
-# SQL Concepts Used
+## Workflow
 
-- SELECT queries  
-- WHERE filtering  
-- ORDER BY sorting  
-- GROUP BY aggregation  
-- JOIN operations (INNER JOIN across multiple tables)  
-- Foreign key relationships  
-- Basic relational modeling  
+The evidenced workflow is intentionally simple: define the tables and relationships, load or restore sample records, inspect the public tables, and run analytical queries that aggregate across products, orders, order items, and customers.
 
----
+```mermaid
+flowchart LR
+    A[Define schema] --> B[Load sample data or restore dump]
+    B --> C[Inspect public tables]
+    C --> D[Run filtering and sorting queries]
+    D --> E[Aggregate by category]
+    E --> F[Join orders and line items]
+    F --> G[Calculate category revenue and customer spend]
+```
 
-# Current Status
+## Setup and usage
 
-Core database design completed:
+### Prerequisites
 
-- schema created  
-- relationships defined  
-- sample queries implemented  
-- analytics foundation built  
+Install PostgreSQL and ensure the `psql` command is available. You will also need a database in which you can create tables and load data.
 
----
+### Option 1: Restore the included PostgreSQL dump
 
-# Next Level Improvements
+`ecommerce_db.sql` is a PostgreSQL dump generated with `pg_dump`. Restore it into an existing database using a PostgreSQL role with permission to create the included schema and tables:
 
-## Advanced SQL
+```bash
+createdb ecommerce_demo
+psql -d ecommerce_demo -f ecommerce_db.sql
+```
 
-- Window functions (RANK, ROW_NUMBER, LAG, LEAD)  
-- CTEs (WITH queries)  
-- Subqueries in joins  
-- CASE statements  
-- HAVING filters  
-- Query optimization (EXPLAIN ANALYZE)  
+If your local PostgreSQL setup requires an explicit role or host, pass the usual `psql` connection options, such as `-U <user>` and `-h <host>`.
 
----
+### Option 2: Create the compact schema
 
-## Database Improvements
+To create the four tables from the hand-written schema file:
 
-- Add indexes on foreign keys  
-- Add constraints (CHECK, UNIQUE, NOT NULL)  
-- Add payments table  
-- Add shipping / delivery tracking  
-- Add inventory stock management  
-- Normalize schema to 3NF  
-- Add audit logs (created_at, updated_at tracking everywhere)  
+```bash
+createdb ecommerce_demo
+psql -d ecommerce_demo -f schema.sql
+```
 
----
+The repository does not include a separate INSERT-based seed script. `ecommerce_db.sql` is the artifact that contains the sample records. After restoring the dump, execute the query examples with:
 
-## Analytics Expansion
+```bash
+psql -d ecommerce_demo -f seed.sql
+psql -d ecommerce_demo -f queries.sql
+```
 
-- Monthly revenue reports  
-- Customer lifetime value (CLV)  
-- Repeat purchase rate  
-- Product category performance  
-- Sales trend over time  
-- Cohort analysis (first purchase behavior)  
-- Basket analysis (what products are bought together)  
+You can also run an individual query interactively:
 
----
+```bash
+psql -d ecommerce_demo
+```
 
-## Backend Integration
+Then paste a statement from `seed.sql` or `queries.sql` at the `psql` prompt.
 
-- REST API using Node.js or FastAPI  
-- CRUD operations for all entities  
-- Auto order creation system  
-- Authentication system (users/admin)  
-- Middleware validation layer  
-- Database connection pooling  
-- Error handling and logging  
+## Analysis and results
 
----
+The repository includes query examples for listing customers and products, finding products priced above `1000`, returning the three most expensive products, counting products by category, computing revenue per category as `SUM(quantity * price)`, and ranking customers by total spend across customers, orders, and order items.
 
-## Frontend / Dashboard
+The project does not include captured query output, charts, benchmarks, tests, or a formal evaluation report. This README therefore describes the available analysis queries rather than claiming measured business results.
 
-- Streamlit analytics dashboard  
-- React admin dashboard  
-- Revenue charts and graphs  
-- Product performance UI  
-- Customer analytics dashboard  
-- Order tracking interface  
+### Current status and reproducibility notes
 
----
+The core schema, PostgreSQL dump, relationships, sample data, and exploratory queries are present. Two source files should be reviewed before treating the query set as a clean automated workflow:
 
-## System Design Expansion
+1. `schema.sql` defines the customer name column as `c_name` and the email column as `email`, while the dump uses `c_name` and `c_email`.
+2. The final customer-spend query in `seed.sql` references `c.name`, but the schema and dump use `c_name`. That query will need the column reference corrected before it runs against the included schema.
 
-- Split into microservices (optional advanced step)  
-- Separate analytics database  
-- Caching layer (Redis)  
-- Background jobs for analytics aggregation  
-- Event-driven architecture (orders → analytics pipeline)  
+These are documentation-relevant consistency issues in the existing SQL artifacts; they were not changed as part of this README-only update.
 
----
+## Future improvements
 
-# Learning Outcomes
+The original project identifies several sensible next steps: add stronger constraints and indexes, introduce payments, shipping, and inventory entities, expand analytical queries with window functions and common table expressions, and connect the database to an API or dashboard. A practical first improvement would be to reconcile schema and query column names, add repeatable validation queries, and document expected outputs before extending the system.
 
-This project demonstrates:
+## Scope
 
-- Relational database design  
-- SQL querying and joins  
-- Data modeling for real systems  
-- Aggregation and analytics logic  
-- Multi-table relationships  
-- Basic data engineering workflow  
-- Project structuring for GitHub  
+This repository is a SQL/database learning project rather than a deployed e-commerce application. It does not currently contain an application server, frontend, package manifest, automated test suite, deployment configuration, or authentication layer.
 
----
+## License
 
-# Goal
+No license file is included in the repository.
 
-To simulate a real ecommerce backend database and progressively evolve it into a full-stack system with analytics, backend APIs, and dashboards.
+## References
+
+[1]: https://www.postgresql.org/docs/ "PostgreSQL Documentation"
+[2]: https://www.postgresql.org/docs/current/app-psql.html "PostgreSQL psql Documentation"
+[3]: https://www.postgresql.org/docs/current/backup-dump.html "PostgreSQL Backup and Restore Documentation"
+
+The repository's technical claims above are based on the checked-in files: `schema.sql`, `ecommerce_db.sql`, `seed.sql`, and `queries.sql`. PostgreSQL's database, `psql`, and dump references provide background for the documented commands [1] [2] [3].
